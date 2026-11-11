@@ -151,29 +151,6 @@ td.neg{color:var(--warn)}
     <div class="tbl simple" style="margin-top:12px"><table id="pftbl"></table></div>
   </section>
 
-  <section id="v-mk" hidden>
-    <div class="bar"><div class="row">
-      <input type="search" id="q2" placeholder="搜尋指數名稱或代碼…" autocomplete="off">
-      <select id="cat2" aria-label="類別"><option value="">股＋債</option><option value="股">股</option><option value="債">債</option></select>
-      <span class="count" id="cnt2"></span>
-    </div></div>
-    <div class="tbl simple" style="margin-top:16px"><table><thead><tr><th>類別</th><th>中文名稱</th><th>英文名稱</th><th>Bloomberg ticker</th><th>備註</th></tr></thead><tbody id="mkb"></tbody></table></div>
-  </section>
-
-  <section id="v-bp" hidden>
-    <div class="bar"><div class="row">
-      <input type="search" id="q3" placeholder="搜尋用途或指令…" autocomplete="off">
-      <span class="count" id="cnt3"></span>
-    </div></div>
-    <div class="tbl simple" style="margin-top:16px"><table><thead><tr><th>用途</th><th>指令</th><th>類型</th><th>備註</th></tr></thead><tbody id="bpb"></tbody></table></div>
-  </section>
-  <section id="v-ol" hidden>
-    <div class="bar"><div class="row">
-      <input type="search" id="q5" placeholder="搜尋指標或資料來源…" autocomplete="off">
-      <span class="count" id="cnt5"></span>
-    </div></div>
-    <div class="tbl simple" style="margin-top:16px"><table><thead><tr><th>指標／數據</th><th>資料來源</th><th>備註</th></tr></thead><tbody id="olb"></tbody></table></div>
-  </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -585,27 +562,6 @@ function renderPf() {
 $("#pfchips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; pfState.grp = b.dataset.g; pfChips(); renderPf(); });
 $("#pfper").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; pfState.per = b.dataset.k; renderPf(); });
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (!$("#v-pf").hidden) renderPf(); }); } catch (e) {}
-function renderMk() {
-  const q = $("#q2").value.trim().toLowerCase(), c = $("#cat2").value;
-  const rows = DATA.mk.filter(m => (!c || m.cat === c) && (!q || [m.zh, m.en, m.bbg, m.note].some(v => v && v.toLowerCase().includes(q))));
-  $("#mkb").innerHTML = rows.map(m => `<tr><td><span class="cat">${esc(m.cat)}</span></td><td class="zh">${hl(m.zh, q)}</td><td class="en">${hl(m.en, q)}</td><td>${codeCell(m.bbg, q)}</td><td class="note">${esc(m.note)}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">沒有符合的指標</td></tr>`;
-  $("#cnt2").textContent = `顯示 ${rows.length} 列`;
-}
-function renderBp() {
-  const q = $("#q3").value.trim().toLowerCase();
-  const rows = DATA.bp.filter(b => !q || [b.use, b.cmd, b.kind, b.note].some(v => v && v.toLowerCase().includes(q)));
-  $("#bpb").innerHTML = rows.map(b => `<tr><td class="zh">${hl(b.use, q)}</td><td>${codeCell(b.cmd, q)}</td><td><span class="cat">${esc(b.kind)}</span></td><td class="note">${esc(b.note)}</td></tr>`).join("") || `<tr><td colspan="4" class="empty">沒有符合的指令</td></tr>`;
-  $("#cnt3").textContent = `顯示 ${rows.length} 列`;
-}
-$("#q2").addEventListener("input", renderMk); $("#cat2").addEventListener("change", renderMk);
-$("#q3").addEventListener("input", renderBp);
-function renderOl() {
-  const q = $("#q5").value.trim().toLowerCase();
-  const rows = DATA.ol.filter(o => !q || [o.item, o.src, o.note].some(v => v && v.toLowerCase().includes(q)));
-  $("#olb").innerHTML = rows.map(o => `<tr><td class="zh">${hl(o.item, q)}</td><td><span class="cat">${hl(o.src, q)}</span></td><td class="note">${o.link ? `<a class="dj" href="${esc(o.link)}" target="_blank" rel="noopener">${esc(o.note || "開啟")} ↗</a>` : esc(o.note)}</td></tr>`).join("") || `<tr><td colspan="3" class="empty">沒有符合的指標</td></tr>`;
-  $("#cnt5").textContent = `顯示 ${rows.length} 列`;
-}
-$("#q5").addEventListener("input", renderOl);
 
 
 document.querySelector(".tabs").addEventListener("click", e => {
@@ -613,7 +569,7 @@ document.querySelector(".tabs").addEventListener("click", e => {
 });
 function show(v) {
   document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.view === v));
-  ["funds", "pf", "mk", "bp", "ol"].forEach(x => $("#v-" + x).hidden = x !== v);
+  ["funds", "pf"].forEach(x => $("#v-" + x).hidden = x !== v);
   if (v === "pf") renderPf();
 }
 if (["funds", "pf"].includes(location.hash.slice(1))) show(location.hash.slice(1));
@@ -628,7 +584,7 @@ document.addEventListener("click", async e => {
 });
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 1500); }
 
-chips(); pfChips(); render(); renderMk(); renderBp(); renderOl();
+chips(); pfChips(); render();
 </script>
 
 </body>

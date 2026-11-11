@@ -6,7 +6,7 @@ src, dst = sys.argv[1], sys.argv[2]
 s = open(src, encoding="utf-8").read()
 for v in ("mk", "bp", "ol", "sl"):
     s, n = re.subn(r'\s*<button class="tab"[^>]*data-view="%s"[^>]*>.*?</button>' % v, "", s)
-    assert n == 1 or (v == "sl" and n == 0), v  # 業績追蹤頁籤不一定在
+    assert n <= 1, v  # 市場三頁已拆到市場資料台、業績追蹤停做，頁籤不一定在
 m = re.search(r"const DATA = (\{.*?\});\n", s)
 d = json.loads(m.group(1)); d["mk"] = d["bp"] = d["ol"] = []
 s = s[:m.start(1)] + json.dumps(d, ensure_ascii=False) + s[m.end(1):]
